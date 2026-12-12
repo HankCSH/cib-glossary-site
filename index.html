@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIB Deep Translation · Glossary review</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <strong>CIB Deep Translation</strong>
+    <span class="sub">Glossary review</span>
+  </div>
+  <div class="tools">
+    <label class="lang">Language
+      <select id="lang">
+        <option value="zh-HK">Cantonese (Hong Kong)</option>
+        <option value="zh-CN">Putonghua (Mainland)</option>
+        <option value="th">Thai</option>
+        <option value="it">Italian</option>
+      </select>
+    </label>
+    <div id="auth" class="auth"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="filters" aria-label="Filters">
+    <input id="q" type="search" placeholder="Search terms…" autocomplete="off">
+    <div class="row">
+      <label><input type="checkbox" id="tierA" checked> Tier A only</label>
+    </div>
+    <div class="row">
+      <select id="status">
+        <option value="">All statuses</option>
+        <option value="todo">Not reviewed (this language)</option>
+        <option value="done">Reviewed (this language)</option>
+        <option value="low">Low AI confidence</option>
+      </select>
+    </div>
+    <h3>Topics</h3>
+    <ul id="topics" class="topics"></ul>
+    <p class="meta" id="meta"></p>
+  </aside>
+
+  <section class="list" aria-label="Concepts">
+    <div class="listhead"><span id="count"></span></div>
+    <ul id="concepts"></ul>
+    <button id="more" class="ghost" hidden>Show more</button>
+  </section>
+
+  <main class="detail" id="detail" aria-live="polite">
+    <div class="empty">
+      <h2>How to review</h2>
+      <ol>
+        <li>Pick your language at the top and a topic on the left.</li>
+        <li>Open a concept. Read the definition and the lines from the talks.</li>
+        <li>For the <b>written</b> (subtitles) and <b>spoken</b> (narration) forms: <b>Approve</b>, <b>Edit</b>, <b>Reject</b> or mark <b>Unsure</b>. Add a comment if useful.</li>
+      </ol>
+      <p>“Spoken” may keep the English word on purpose (code-switching), e.g. many Hong Kong speakers say “BIM” in Cantonese.</p>
+      <p>You can browse without signing in. Sign in to record decisions.</p>
+    </div>
+  </main>
+</div>
+
+<dialog id="joinDlg">
+  <form method="dialog" id="joinForm">
+    <h3>Ask to join as a reviewer</h3>
+    <label>Name <input name="name" required maxlength="120"></label>
+    <label>Affiliation <input name="affiliation" maxlength="200"></label>
+    <fieldset><legend>Languages you can review</legend>
+      <label><input type="checkbox" name="loc" value="zh-HK"> Cantonese (HK)</label>
+      <label><input type="checkbox" name="loc" value="zh-CN"> Putonghua (CN)</label>
+      <label><input type="checkbox" name="loc" value="th"> Thai</label>
+      <label><input type="checkbox" name="loc" value="it"> Italian</label>
+      <label><input type="checkbox" name="loc" value="en"> English definitions (domain expert)</label>
+    </fieldset>
+    <menu><button value="cancel" class="ghost">Cancel</button><button value="ok" id="joinOk">Send request</button></menu>
+  </form>
+</dialog>
+
+<dialog id="loginDlg">
+  <form method="dialog" id="loginForm">
+    <h3>Sign in</h3>
+    <p>We email you a sign-in link. No password needed.</p>
+    <label>Email <input name="email" type="email" required autocomplete="email"></label>
+    <menu><button value="cancel" class="ghost">Cancel</button><button value="ok">Email me a link</button></menu>
+    <p id="ghWrap" class="alt">or <button type="button" id="ghLogin" class="link">sign in with GitHub</button></p>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
