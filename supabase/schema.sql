@@ -66,3 +66,7 @@ create policy "add own review" on public.reviews for insert to authenticated
 grant select, insert on public.reviewers to authenticated;
 grant select, insert on public.reviews to authenticated;
 grant usage on sequence public.reviews_id_seq to authenticated;
+
+-- the nightly sync job (GitHub Actions, service_role key) reads new decisions and marks them synced
+grant select on public.reviewers to service_role;
+grant select, update on public.reviews to service_role;
