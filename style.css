@@ -73,7 +73,7 @@ section.block > h3 { font-size: 13px; text-transform: uppercase; letter-spacing:
 .actions .unsure { background: #fff; color: var(--warn); border-color: var(--warn); }
 .edit { display: none; margin-top: 8px; gap: 6px; flex-direction: column; }
 .edit.open { display: flex; }
-.edit input, .edit textarea, .comment { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.edit input:not([type=checkbox]), .edit textarea, .comment { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .comment { margin-top: 8px; min-height: 36px; resize: vertical; }
 .history { margin-top: 10px; font-size: 13px; border-top: 1px dashed var(--line); padding-top: 6px; }
 .history div { margin: 2px 0; }
@@ -95,3 +95,4 @@ dialog .alt { font-size: 14px; color: var(--muted); }
   .filters, .list { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
   .detail { padding: 16px; }
 }
+.edit label.note { display: flex; align-items: center; gap: 6px; }
