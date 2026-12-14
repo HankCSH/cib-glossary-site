@@ -125,9 +125,13 @@
       ${conceptGate(c)}
       <section class="block"><h3>In the talks</h3><ul class="ctx">${c.ctx.map((x) =>
         `<li><span class="src">${esc(x.talk)} · ${esc(x.t)}</span>${highlight(x.text, forms)}</li>`).join("") || "<li>No context lines.</li>"}</ul></section>
-      <section class="block"><h3>${esc($("#lang").selectedOptions[0].text)}</h3>${cards}</section>`;
+      <section class="block"><h3>${esc($("#lang").selectedOptions[0].text)}</h3>${tnote(c)}${cards}</section>`;
     $("#detail").scrollTop = 0;
     loadHistory(c);
+  }
+  function tnote(c) {
+    const n = Object.values(c.tr).map((t) => t.note).find((x) => x);
+    return n ? `<p class="note"><b>AI translator note (may refer to any language):</b> ${esc(n)}</p>` : "";
   }
   function transCard(c, loc) {
     const t = c.tr[loc]; if (!t) return "";
@@ -138,7 +142,7 @@
       <h4><span>${kind}</span><span class="conf ${esc(t.conf)}">AI confidence: ${esc(t.conf || "?")}</span></h4>
       <div class="term">${esc(t.term)}</div>
       ${t.term !== t.draft ? `<p class="note">AI draft: ${esc(t.draft)}</p>` : ""}
-      ${cs}${t.region && loc.startsWith("zh") ? `<p class="note">Regional note: ${esc(t.region)}</p>` : ""}${t.note ? `<p class="note">Note: ${esc(t.note)}</p>` : ""}
+      ${cs}${t.region && loc.startsWith("zh") ? `<p class="note">Regional note: ${esc(t.region)}</p>` : ""}
       ${can ? `<div class="actions">
           <button class="approve" data-dec="approve">Approve</button>
           <button class="ghost" data-dec="edit-open">Edit</button>
