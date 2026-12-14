@@ -11,7 +11,7 @@
 
   const S = {
     index: [], meta: null, tgCache: {}, tg: "", lang: localStorage.getItem("cib.lang") || "zh-HK",
-    q: "", tierA: true, status: "", limit: PAGE, current: null,
+    q: "", scope: "core", status: "", limit: PAGE, current: null,
     sb: null, user: null, reviewer: null, mine: {}, // mine[conceptId|locale] = latest decision of the signed-in reviewer
   };
   try { S.lang = localStorage.getItem("cib.lang") || S.lang; } catch (e) {}
@@ -45,11 +45,17 @@
   }
 
   // ---------- filters & list ----------
+  function inScope(c) {
+    if (S.scope === "core") return c.set === "core";
+    if (S.scope === "top30") return c.set === "core" || c.set === "top30";
+    if (S.scope === "A") return c.tier === "A";
+    return true;
+  }
   function filtered() {
     const q = S.q.trim().toLowerCase();
     return S.index.filter((c) => {
       if (S.tg && c.tg !== S.tg) return false;
-      if (S.tierA && c.tier !== "A") return false;
+      if (!inScope(c)) return false;
       if (q && !(c.head.toLowerCase().includes(q) || c.id.toLowerCase() === q)) return false;
       if (S.status) {
         const [w, s] = letters(c); const done = w !== "d" && s !== "d";
@@ -60,7 +66,7 @@
     }).sort((a, b) => b.df - a.df || a.head.localeCompare(b.head));
   }
   function renderTopics() {
-    const base = S.index.filter((c) => !S.tierA || c.tier === "A");
+    const base = S.index.filter(inScope);
     const n = {}; base.forEach((c) => (n[c.tg] = (n[c.tg] || 0) + 1));
     const li = (id, name, count) => `<li data-tg="${esc(id)}" class="${S.tg === id ? "on" : ""}"><span>${esc(name)}</span><span class="n">${count}</span></li>`;
     $("#topics").innerHTML = li("", "All topics", base.length) +
@@ -242,7 +248,7 @@
     $("#lang").value = S.lang;
     $("#lang").onchange = (e) => { S.lang = e.target.value; try { localStorage.setItem("cib.lang", S.lang); } catch (x) {} renderList(); if (S.current) openConcept(S.current, false); };
     $("#q").oninput = (e) => { S.q = e.target.value; S.limit = PAGE; renderList(); };
-    $("#tierA").onchange = (e) => { S.tierA = e.target.checked; S.limit = PAGE; renderTopics(); renderList(); };
+    $("#scope").onchange = (e) => { S.scope = e.target.value; S.limit = PAGE; renderTopics(); renderList(); };
     $("#status").onchange = (e) => { S.status = e.target.value; S.limit = PAGE; renderList(); };
     $("#topics").onclick = (e) => { const li = e.target.closest("li"); if (!li) return; S.tg = li.dataset.tg; S.limit = PAGE; renderTopics(); renderList(); };
     $("#concepts").onclick = (e) => { const li = e.target.closest("li"); if (li) openConcept(li.dataset.id); };

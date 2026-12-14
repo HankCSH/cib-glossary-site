@@ -29,7 +29,12 @@
   <aside class="filters" aria-label="Filters">
     <input id="q" type="search" placeholder="Search terms…" autocomplete="off">
     <div class="row">
-      <label><input type="checkbox" id="tierA" checked> Tier A only</label>
+      <select id="scope" aria-label="Which concepts">
+        <option value="core">Core set: used in 2+ of the 30 videos</option>
+        <option value="top30">All terms in the 30 videos</option>
+        <option value="A">Tier A (all talks)</option>
+        <option value="all">All concepts</option>
+      </select>
     </div>
     <div class="row">
       <select id="status">
@@ -94,6 +99,6 @@
 
 <script src="config.js?v=202612141429"></script>
 <script src="vendor/supabase.js?v=2.120.0"></script>
-<script src="app.js?v=202612141429"></script>
+<script src="app.js?v=202612141832"></script>
 </body>
 </html>
