@@ -1,0 +1,62 @@
+/* Clip review page (on top of style.css) */
+.navlink { margin-left: 14px; font-size: 14px; color: var(--accent); }
+.auth a { color: var(--accent); }
+.clayout { display: grid; grid-template-columns: 330px 1fr; height: calc(100vh - 57px); }
+.clist { border-right: 1px solid var(--line); overflow-y: auto; background: var(--panel); }
+.clist .listhead { padding: 10px 14px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+#talks { list-style: none; margin: 0; padding: 0; }
+#talks > li { border-bottom: 1px solid var(--line); padding: 8px 0 6px; }
+#talks .talk { font-size: 13px; font-weight: 600; padding: 0 14px 4px; line-height: 1.35; }
+#talks ul { list-style: none; margin: 0; padding: 0; }
+#talks ul li { padding: 4px 14px 4px 10px; font-size: 14px; cursor: pointer; display: flex; gap: 6px; align-items: baseline; }
+#talks ul li:hover { background: var(--accent-soft); }
+#talks ul li.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+#talks .tick { width: 14px; color: var(--ok); font-weight: 700; flex: none; }
+#talks .when { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.cdetail { overflow-y: auto; padding: 22px 28px 60px; }
+.cdetail .empty { max-width: 640px; color: var(--muted); }
+.cdetail .empty h2 { color: var(--ink); }
+.chead .kind { color: var(--muted); font-size: 13px; }
+.chead h2 { margin: 4px 0 8px; font-size: 20px; line-height: 1.3; }
+.terms { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.terms span { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
+.tabs { display: flex; gap: 6px; margin: 8px 0 14px; }
+.tabs button { background: transparent; color: var(--accent); }
+.tabs button.on { background: var(--accent); color: #fff; }
+.gate { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.players.three { grid-template-columns: 1fr 1fr 1fr; }
+.player { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+.player .plabel { font-weight: 600; font-size: 14px; margin: 0 2px 6px; }
+.player video { width: 100%; aspect-ratio: 16 / 9; background: #111; border-radius: 4px; display: block; }
+.player.off video { display: none; }
+.player.off { display: flex; flex-direction: column; }
+.player .msg { color: var(--muted); font-size: 13px; }
+.player.off .msg { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 160px; background: #f3f1ed; border-radius: 4px; padding: 12px; }
+
+.rate { max-width: 860px; margin-top: 18px; }
+.rate[inert] { opacity: .45; }
+.rate h3 { font-size: 15px; margin: 18px 0 8px; } .rate .hint { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.crit { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.crit span { display: block; color: var(--muted); font-size: 13px; }
+.scale { display: flex; gap: 4px; flex: none; }
+.scale label { cursor: pointer; } .scale input { position: absolute; opacity: 0; }
+.scale i { display: inline-block; width: 34px; height: 34px; line-height: 32px; text-align: center; font-style: normal; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.scale input:checked + i { background: var(--accent); border-color: var(--accent); color: #fff; }
+.scale input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.issue { display: grid; grid-template-columns: 48px 1.3fr 1fr 100px auto; gap: 8px; align-items: center; margin-bottom: 6px; }
+.issue .at { font-variant-numeric: tabular-nums; color: var(--muted); }
+.issue input, .issue select, .rate textarea { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.pick { display: flex; gap: 18px; }
+.actions { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+.saved { color: var(--muted); font-size: 13px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 16px; border-radius: 6px; z-index: 20; }
+
+@media (max-width: 900px) {
+  .clayout { grid-template-columns: 1fr; height: auto; }
+  .clist { max-height: 40vh; }
+  .players, .players.three { grid-template-columns: 1fr; }
+  .issue { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIB Deep Translation · Clip review</title>
+<link rel="stylesheet" href="style.css?v=202612150040">
+<link rel="stylesheet" href="clips.css?v=202612150040">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <strong>CIB Deep Translation</strong>
+    <span class="sub">Clip review</span>
+    <a class="navlink" href="./">Glossary review →</a>
+  </div>
+  <div class="tools">
+    <label class="lang">Language
+      <select id="lang">
+        <option value="zh-HK">Cantonese (Hong Kong)</option>
+        <option value="zh-CN">Putonghua (Mainland)</option>
+        <option value="th">Thai</option>
+        <option value="it">Italian</option>
+      </select>
+    </label>
+    <div id="auth" class="auth"></div>
+  </div>
+</header>
+
+<div class="clayout">
+  <aside class="clist" aria-label="Clips">
+    <div class="listhead"><span id="progress">90 clips</span></div>
+    <ol id="talks"></ol>
+  </aside>
+  <main id="detail" class="cdetail">
+    <div class="empty">
+      <h2>Reviewing the video clips</h2>
+      <p>Each of the 30 talks has three short clips (about one minute each): a passage dense with technical terms, a random passage, and a passage from the later part, often the Q&amp;A.</p>
+      <p>For each clip, watch the original and the translated version, then rate the translated voice from 1 (poor) to 5 (excellent) and note any problem with its time.</p>
+      <p>Pick a clip on the left to start.</p>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="config.js?v=202612150040"></script>
+<script src="vendor/supabase.js"></script>
+<script src="clips.js?v=202612150040"></script>
+</body>
+</html>

@@ -96,3 +96,4 @@ dialog .alt { font-size: 14px; color: var(--muted); }
   .detail { padding: 16px; }
 }
 .edit label.note { display: flex; align-items: center; gap: 6px; }
+.navlink { margin-left: 14px; font-size: 14px; color: var(--accent); }
