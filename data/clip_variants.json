@@ -1,6 +1,6 @@
 {
- "zh-HK": {"variants": [], "clips": []},
- "zh-CN": {"variants": [], "clips": []},
- "th": {"variants": [], "clips": []},
- "it": {"variants": [], "clips": []}
+ "zh-HK": {"variants": ["p-hk-1", "p-hk-2", "p-hk-3", "p-hk-4"], "clips": ["E08-c1", "E08-c2", "E08-c3"]},
+ "zh-CN": {"variants": ["p-cn-1", "p-cn-2", "p-cn-3"], "clips": ["E08-c1", "E08-c2", "E08-c3"]},
+ "it": {"variants": ["p-it-1", "p-it-2", "p-it-3"], "clips": ["E08-c1", "E08-c2", "E08-c3"]},
+ "th": {"variants": [], "clips": []}
 }
