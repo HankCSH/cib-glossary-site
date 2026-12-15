@@ -1,7 +1,6 @@
 {
-  "_note": "Which translated versions reviewers see. Files live in R2 at <variant>/<clip>_<variant>.mp4. 'score' = the version rated in Part C (null = not ready). 'ab' = blind pairs for Part B; use neutral codes (v1, v2 ...), never model names.",
-  "zh-HK": { "score": null, "ab": [] },
-  "zh-CN": { "score": null, "ab": [] },
-  "th":    { "score": null, "ab": [] },
-  "it":    { "score": null, "ab": [] }
+ "zh-HK": {"variants": [], "clips": []},
+ "zh-CN": {"variants": [], "clips": []},
+ "th": {"variants": [], "clips": []},
+ "it": {"variants": [], "clips": []}
 }
