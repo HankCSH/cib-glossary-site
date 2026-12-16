@@ -4,6 +4,7 @@ const { JSDOM } = require("jsdom"),
 const clips = require("../data/clips.json").clips;
 const codes = ["v-it-2", "v-it-5", "v-it-7"];
 const tick = () => new Promise((r) => setTimeout(r, 10));
+let order;
 async function review(files, approved = true) {
   const { window: w } = new JSDOM(fs.readFileSync("clips.html", "utf8"), {
     url: "https://example.org/#E08-c1",
@@ -47,6 +48,15 @@ async function review(files, approved = true) {
   assert.equal(d.querySelectorAll("[data-id]").length, 90);
   if (!approved) assert.equal(calls, 0);
   else assert.match(q("#progress").textContent, /^0 of 90/);
+  if (approved) {
+    const shown = [...d.querySelectorAll("[data-code]")].map(el => el.dataset.code);
+    order ??= shown;
+    assert.deepEqual(shown, order);
+    assert.deepEqual([...d.querySelectorAll("video")].map(v=>v.dataset.v).sort(), [...files].sort());
+    assert.equal(d.querySelectorAll(".player.off").length, 4 - files.length);
+    assert.equal(calls, 1 + files.length);
+    if (files.length < 4) assert(!q(".places"));
+  } else assert(!q("video"));
   if (!approved || files.length < 4) assert(!q("#rankform"));
   else {
     const button = q("#rankform button");
@@ -86,6 +96,9 @@ async function review(files, approved = true) {
   assert.equal(new Set(clips.map((c) => c.video)).size, 30);
   for (let i = 0; i <= 3; i++) await review(["orig", ...codes.slice(0, i)]);
   await review(codes);
+  await review([]);
+  await review([codes[2]]);
+  await review(["orig",codes[1]]);
   await review([], false);
   console.log("Reviewer scenarios passed");
 })();

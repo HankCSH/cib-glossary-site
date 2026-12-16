@@ -1,15 +1,19 @@
 # Final voice review
 
-## Coordinated release after approval
+## Partial playback release and rollback
 
-The pilot sends no locale, reads every ranking phase and writes without a phase. The final client requires locale inventory and final-only inserts. Never run a rolling client/backend upgrade during active review.
+This release changes only the website. The final ranking schema and the production clip-url function from ccdb077 remain in place. Pages publishes main from the repository root. Test both partial and complete media sets before publishing. Verify the live JavaScript version, the glossary, authorized language inventory and playback after publication.
 
-1. Rehearse on an isolated Supabase project and private staging bucket with the staging site origin configured in CORS. Restore a test backup, run final.sql twice after schema.sql and rankings.sql, and rehearse rollback. Do not rerun initial schema scripts on existing installations. Verify a real authorized reviewer, rejected language, unapproved user, signed video seeking, save and reload. Verify glossary access independently.
-2. Before scheduling, confirm account billing and other bucket usage, selected sources and browser compatibility. Archive the current Pages build, pilot configuration, Edge Function revision and database backup privately. Record counts by locale and max ranking ID. Keep pilot objects available through the rollback window. Prepare an isolated pilot fallback build from the previous release with the ranking query filtered to phase pilot and versioned script URLs. Ensure its function restricts pilot IDs, codes and reviewer languages before restoring access.
-3. Announce a voice-only maintenance window. Hold automatic Pages publication, serve a maintenance page for clips.html, and verify it from a fresh session. Drain active work. Freeze cached clients with a maintenance clip-url returning 503 and revoke insert on public.clip_rankings from authenticated. Confirm cached clients cannot save. Keep the glossary live. If publication cannot be held, stop before changing the backend.
-4. Apply supabase/final.sql in the SQL editor. Check the catalog constraint, pilot counts and final insert policy. Confirm read-only R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY configuration and existing JWT verification. Deploy with supabase functions deploy clip-url --project-ref PROJECT_REF from the approved revision. Check inventory, authorization and playback from a restricted preview. Workers cache inventory for three seconds and signed links last one hour.
-5. Stage the matching static build and confirm updated JS is available before switching HTML. Restore insert with GRANT INSERT ON public.clip_rankings TO authenticated only after the final policy is verified. Run controlled checks with the approved build and restore Pages publishing. Require a hard reload for stale sessions. Monitor function errors, failed saves and final progress. Pause on any incorrect language exposure, count mismatch, playback regression or failed save.
-6. For rollback, re-enter maintenance, freeze inserts and disable signing. Snapshot any new final rows. Apply supabase/rollback-final.sql only if final.sql committed. Restore the tested pilot fallback function and phase-filtered frontend together. Verify only pilot writes and reads in the client, restore insert as above and check the glossary. If the fallback is unavailable, keep voice review paused. Never drop phase or restore an old database over newer decisions. Reapply final.sql to resume the final rollout.
+Shuffle all three final codes before checking which files have arrived. Keep each absent slot visible. Offer rankings only for complete uploads and enable the controls only after all four players can play. The client ignores historical media. Inventory is cached for three seconds and signed URLs last one hour.
+
+For a frontend regression, start from current main on a repair branch. Restore only the three files below, review the diff and publish through the usual main release process. This returns to complete-set playback and intentionally hides incomplete sets. Check glossary and voice access again after Pages rebuilds.
+
+```sh
+git restore --source=ccdb07754d4226d8ba41ddbd815faaf1231c4b50 -- clips.html clips.js clips.css
+git diff -- clips.html clips.js clips.css
+```
+
+If the backend is unavailable, pause voice review using the maintenance page while preserving the glossary. Keep final ranking permissions and history intact. The pilot release is retired. Do not publish the legacy pilot build, deploy its signer, or run rollback-final.sql. Neither production nor the supported rollback needs pilot media.
 
 For analysis filter phase final and choose the latest created_at and id per user_id, locale and clip_id. The private sync_reviews.py handles glossary decisions only. Retain ranking backups in Supabase. The active client ignores legacy clip_variants.json. Keep the IDs in ids.ts and final.sql aligned with clips.json and run the dataset and SQL tests after exports.
 

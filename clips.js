@@ -26,12 +26,17 @@
   // which voice versions this clip shows, in which order (Voice A, B, C)
   function versionsFor(clipId) {
     const cfg = S.variants[S.lang];
-    const files = cfg?.available[clipId] || [];
-    if (!cfg || cfg.codes.length !== 3 || !["orig", ...cfg.codes].every(v => files.includes(v))) return null;
+    if (!cfg || cfg.codes.length !== 3 || new Set(cfg.codes).size !== 3) return null;
     const vs = cfg.codes.slice();
     const rnd = seeded((S.user ? S.user.id : "anon") + clipId + S.lang);
     for (let i = vs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [vs[i], vs[j]] = [vs[j], vs[i]]; }
     return vs;
+  }
+
+  function complete(id) {
+    const cfg = S.variants[S.lang];
+    const files = cfg?.available[id];
+    return !!files && !!versionsFor(id) && ["orig", ...cfg.codes].every(code => files.includes(code));
   }
 
   // ---------- list ----------
@@ -41,7 +46,7 @@
     let done = 0, ready = 0;
     $("#talks").innerHTML = [...byTalk.values()].map((cs) => `<li><div class="talk">${esc(cs[0].title)}</div><ul>` +
       cs.map((c) => {
-        const ok = S.done[`${c.id}|${S.lang}`], has = !!versionsFor(c.id);
+        const ok = S.done[`${c.id}|${S.lang}`], has = complete(c.id);
         if (ok) done++; if (has) ready++;
         return `<li data-id="${c.id}" class="${c.id === S.current ? "on" : ""} ${has ? "" : "notready"}">` +
           `<span class="tick" title="${ok ? "Ranked" : ""}">${ok ? "✓" : ""}</span>${esc(KIND[c.kind])}` +
@@ -88,23 +93,42 @@
       return;
     }
     const vs = versionsFor(id);
-    const original = `<div class="player orig"><div class="plabel">Original (English)</div>
-      <video controls playsinline preload="auto" data-v="orig"></video><div class="msg"></div></div>`;
-    if (!vs) {
-      $("#detail").innerHTML = head + `<div class="gate">${status(id)}. Refresh to check again.</div>`;
+    const files = S.variants[S.lang]?.available[id];
+    if (!vs || !files || !myLocales().includes(S.lang)) {
+      $("#detail").innerHTML = head + `<div class="gate">${status(id)}</div>`;
+      return;
+    }
+    const ready = complete(id);
+    function player(code, label, places = "") {
+      const original = code === "orig";
+      const present = files.includes(code);
+      const media = present
+        ? `<video controls playsinline preload="auto" aria-label="${label}" data-v="${esc(code)}"></video>`
+        : "";
+      return `<div class="player${original ? " orig" : ""}${present ? "" : " off"}"
+        ${original ? "" : `data-code="${esc(code)}"`}>
+        <div class="plabel">${label}</div>${media}
+        <div class="msg" role="status">${present ? "" : "Awaiting upload"}</div>
+        ${ready ? places : ""}</div>`;
+    }
+    const players = player("orig", "Original (English)") + vs.map((v,k) =>
+      player(v, "Voice " + LETTERS[k], `<div class="places" role="radiogroup" aria-label="Place for Voice ${LETTERS[k]}">` +
+        PLACES.map(([n, t]) =>
+          `<label><input type="radio" name="p${k}" value="${n}" required><i>${t}</i></label>`).join("") +
+        "</div>")).join("");
+    const grid = `<div class="players rank">${players}</div>`;
+    if (!ready) {
+      $("#detail").innerHTML = head +
+        `<p class="howto">${LANG[S.lang]} · ${status(id)}. Play any available video.
+        Ranking opens when all four videos can play. Refresh to check for uploads.</p>` + grid;
+      document.querySelectorAll("#detail video").forEach(v => attach(v, id, v.dataset.v));
       return;
     }
     const again = S.done[`${id}|${S.lang}`];
     $("#detail").innerHTML = head + `
       <p class="howto">Watch the original, then the ${vs.length} ${LANG[S.lang]} versions. Rank them from best (1st) to worst.
       If two sound the same to you, give them the same place.</p>
-      <div class="players rank">${original}` +
-      vs.map((v, k) => `<div class="player" data-code="${esc(v)}"><div class="plabel">Voice ${LETTERS[k]}</div>
-        <video controls playsinline preload="auto" data-v="${esc(v)}"></video><div class="msg"></div>
-        <div class="places" role="radiogroup" aria-label="Place for Voice ${LETTERS[k]}">` +
-        PLACES.slice(0, vs.length).map(([n, t]) =>
-          `<label><input type="radio" name="p${k}" value="${n}" required><i>${t}</i></label>`).join("") +
-        `</div></div>`).join("") + `</div>
+      ${grid}
       <form id="rankform" class="rate">
         <h3>Why is your 1st choice better? <span class="hint">optional, tick any</span></h3>
         <div class="pick"><label><input type="checkbox" name="r" value="similar"> Sounds more like the speaker</label>
@@ -146,7 +170,7 @@
       if (!form.isConnected) return;
       if (error) return toast("Could not save: " + error.message, 6000);
       S.done[`${id}|${S.lang}`] = true; toast("Saved. Thank you!");
-      const next = S.clips.slice(S.clips.findIndex((x) => x.id === id) + 1).find((x) => versionsFor(x.id) && !S.done[`${x.id}|${S.lang}`]);
+      const next = S.clips.slice(S.clips.findIndex((x) => x.id === id) + 1).find((x) => complete(x.id) && !S.done[`${x.id}|${S.lang}`]);
       if (next) openClip(next.id); else renderList();
     };
   }
