@@ -24,6 +24,32 @@ create function public.can_review(text) returns boolean language sql as $$ selec
       sql.replace("v-it-2", "p-it-1"),
     ]
   ) await assert.rejects(db.exec(bad), /row-level/);
+  const apply = (name) =>
+    db.exec(fs.readFileSync("supabase/" + name + ".sql", "utf8"));
+  await db.exec("reset role");
+  await apply("final");
+  await db.exec("set role authenticated");
+  await assert.rejects(
+    db.exec(sql.replace("E08-c1", "E99-c1")),
+    /final_clip_catalog/,
+  );
+  for (const { id } of require("../data/clips.json").clips) {
+    await db.exec(sql.replace("E08-c1", id));
+  }
+  await db.exec("reset role");
+  await apply("rollback-final");
+  await apply("rollback-final");
+  await db.exec("set role authenticated");
+  await assert.rejects(db.exec(sql), /row-level/);
+  await db.exec(sql.replace("final", "pilot"));
+  await db.exec("reset role");
+  await apply("final");
+  assert.deepEqual(
+    (await db.query(
+      "select phase,count(*)::int as n from clip_rankings group by phase order by phase",
+    )).rows,
+    [{ phase: "final", n: 91 }, { phase: "pilot", n: 1 }],
+  );
   console.log("SQL scenarios passed");
   await db.close();
 })();

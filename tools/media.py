@@ -2,6 +2,7 @@
 import sys, argparse, csv, hashlib, json, os, re, subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
+from validation import provider_map, validate
 
 def connect():
     import boto3
@@ -40,9 +41,8 @@ def run():
     else:
         client=connect()
         remote=inventory(client,a.bucket)
-    ids=[c['id'] for c in json.loads(Path('data/clips.json').read_text())['clips']]
-    mapping=json.loads(a.mapping.read_text())
-    if set(mapping)!={f'v-{l}-{n}' for l in ('hk','cn','it','th') for n in '257'}: p.error('Invalid provider map')
+    ids={c['id']:c['dur'] for c in json.loads(Path('data/clips.json').read_text())['clips']}
+    mapping=provider_map(a.mapping.read_text())
     providers={'orig':'English'}
     sources={'orig':a.root/'04_clips'}
     protected=set()
@@ -55,6 +55,7 @@ def run():
     expected=set()
     jobs={}
     conflicts=[]
+    rejected={}
     for code in providers:
         for id in ids:
             key=f'{code}/{id}_{code}.mp4'
@@ -66,7 +67,16 @@ def run():
             protected.add(sig)
             if key in remote:
                 if sig!=remote[key]: conflicts.append(key)
-            else: jobs[key]=(path,sig)
+            else:
+                original=local(sources['orig'],id)
+                try:
+                    ref=remote.get(f'orig/{id}_orig.mp4')
+                    if ref and fingerprint(original)!=ref:
+                        raise ValueError('Local reference differs from R2')
+                    validate(path,original,ids[id])
+                    jobs[key]=(path,sig)
+                except (ValueError,KeyError,OSError,subprocess.CalledProcessError) as exc:
+                    rejected[key]=str(exc)
     sizes=Counter()
     usage=Counter()
     copies=defaultdict(list)
@@ -97,18 +107,17 @@ def run():
     extra=sum(sig[0] for path,sig in jobs.values())
     missing=sorted(expected-remote.keys())
     signatures={k:list(sig) for k,(_,sig) in jobs.items()}
-    print(json.dumps(dict(signatures=signatures,bytes=total,prefix=sizes,provider=usage,missing=missing,
+    print(json.dumps(dict(rejected=rejected,signatures=signatures,bytes=total,prefix=sizes,provider=usage,missing=missing,
         duplicates=[v for v in copies.values() if len(v)>1],conflicts=conflicts,
         outside_final=sorted(remote.keys()-expected),upload=list(jobs),extra=extra,
         projected=total+extra,ceiling=a.ceiling,cleanup_count=len(candidates)),indent=2))
     check_limit(total,extra,a.ceiling)
     if not a.upload: return
+    if rejected: sys.exit("Resolve rejected media before upload")
     approved=json.loads(a.upload.read_text())['signatures']
     if any(approved.get(k)!=sig for k,sig in signatures.items()):
         sys.exit("New or changed files, review a fresh plan")
     for k,(path,sig) in jobs.items():
-        streams=subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type','-of','csv=p=0',str(path)])
-        if not {b'audio',b'video'}<=set(streams.splitlines()): sys.exit('Invalid media '+k)
         data=path.read_bytes()
         if (len(data),hashlib.md5(data).hexdigest())!=sig: sys.exit('Changed '+k)
         client.put_object(Bucket=a.bucket,Key=k,Body=data,ContentType='video/mp4',IfNoneMatch='*')
